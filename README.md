@@ -36,6 +36,29 @@ tick 3 | slot 3 | run 0 | cast 0
 tick 4 | slot 2 | run 0 | cast 0
 ```
 
+## Pointer coordinates
+
+When a menu is drawn on a fixed canvas, map the mouse before hit testing.
+[ooo_pointer](include/ooo_viewport.h) handles centered letterboxing (`OOO_FIT`),
+center cropping (`OOO_FILL`) and independent axis scaling (`OOO_STRETCH`).
+Use client coordinates and window dimensions in the same units, including on high-DPI displays.
+
+```c
+#include "ooo_viewport.h"
+/* Inside the event handler */
+OooViewport view = {2560, 1600, 960, 544, OOO_FIT};
+int x, y;
+if (ooo_pointer(view, 1280, 800, &x, &y)) {
+    /* Test UI widgets at (480, 272). A click in a black bar returns 0. */
+}
+```
+
+## Companion tools
+
+The [localization tools](tools/README.md) check translated event files, break
+CJK lines at pauses and place fixed-size glyphs in an atlas. They use the
+Python standard library and are optional. The C library has no Python dependency.
+
 ## Field test · four-player story battle
 
 [Replay the measured sequence](examples/story_battle.c) with the `ooo_story_battle` target. This test grew out of a missing skill panel report in *The Irregular at Magic High School: Out of Order*. In an isolated local build, a diagnostic script injected wheel events during a story battle with Tatsuya and Miyuki. We recorded the direction output in simulation ticks. No physical mouse timing was measured.
@@ -82,6 +105,10 @@ OOO-Input 把键鼠事件整理成每个游戏逻辑帧可以读取的状态。�
 - 游戏负责传入物理按键编号、动作掩码和当前场景。每个逻辑帧调用一次 `ooo_tick`，按住看 `held`，单次触发看 `pressed`。
 - 战斗中上滚选上一槽，下滚选下一槽。键盘选槽优先，具体槽位数量和跳空规则由游戏决定。
 - 失焦或切换场景会清空输入状态。释放鼠标捕获只会清空滚轮，鼠标按键的松开事件由接入方处理。
+
+### 鼠标坐标与界面汉化
+
+菜单点击前可调用 `ooo_pointer`，把窗口内的鼠标位置映射到界面坐标。等比显示时点击黑边会返回 0。项目还提供[译稿校验、中文断行与字形排列工具](tools/README.md)，可以独立运行。
 
 ### 四人剧情战实测回放
 
