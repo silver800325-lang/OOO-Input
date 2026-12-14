@@ -36,6 +36,21 @@ tick 3 | slot 3 | run 0 | cast 0
 tick 4 | slot 2 | run 0 | cast 0
 ```
 
+## Field test · four-player story battle
+
+[Replay the measured sequence](examples/story_battle.c) with the `ooo_story_battle` target. This test grew out of a missing skill panel report in *The Irregular at Magic High School: Out of Order*. In an isolated local build, a diagnostic script injected wheel events during a story battle with Tatsuya and Miyuki. We recorded the direction output in simulation ticks. No physical mouse timing was measured.
+
+| Relative tick | Scripted input | Observed active ticks | Selected row |
+| ---: | --- | --- | ---: |
+| 110 | Down | 110–111 | 2 |
+| 175 | Down | 175–176 | 3 |
+| 245 | Up | 245–246 | 2 |
+| 300 | Up | 300–301 | 1 |
+
+The local build has its own input implementation. OOO-Input emits a single step. The example holds each step for two ticks to compare with the local build, then checks every tick through 305, including the quiet intervals. This trace covers isolated detents only. It cannot establish timing for rapid scrolling or explain the intermittent missing panel.
+
+The local test used [Project Nativ SP](https://github.com/Luufen/nativ-SP) v0.1.5-lf17. The public replay only needs this repository and a C compiler. It contains no third-party runtime, game binaries, saves or raw logs.
+
 ## Connect an event loop
 
 Compile [src/ooo_input.c](src/ooo_input.c) with your application and add `include` to its include path. Keep one `OooInput` per player. Send events and poll from one thread.
@@ -67,6 +82,10 @@ OOO-Input 把键鼠事件整理成每个游戏逻辑帧可以读取的状态。�
 - 游戏负责传入物理按键编号、动作掩码和当前场景。每个逻辑帧调用一次 `ooo_tick`，按住看 `held`，单次触发看 `pressed`。
 - 战斗中上滚选上一槽，下滚选下一槽。键盘选槽优先，具体槽位数量和跳空规则由游戏决定。
 - 失焦或切换场景会清空输入状态。释放鼠标捕获只会清空滚轮，鼠标按键的松开事件由接入方处理。
+
+### 四人剧情战实测回放
+
+在达也与深雪搭档的四人剧情战中，测试脚本向本地游戏注入两次下滚和两次上滚，槽位依次经过 1 → 2 → 3 → 2 → 1。运行 `ooo_story_battle` 可在没有游戏的情况下重放这四次输入，逐帧对照当时记录的方向信号。游戏内的实现会连续两帧输出方向，开源库每次输出一个切换指令，示例负责把它延长至两帧。测试没有复现偶发的技能栏空白，也没有测量鼠标硬件延迟。
 
 ## Reporting issues
 
