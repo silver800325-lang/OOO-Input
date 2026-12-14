@@ -1,0 +1,10 @@
+/build*/
+/out/
+*.exe
+*.obj
+*.o
+*.pdb
+*.log
+*.zip
+.vs/
+.DS_Store
