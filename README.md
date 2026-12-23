@@ -53,6 +53,39 @@ if (ooo_pointer(view, 1280, 800, &x, &y)) {
 }
 ```
 
+## Clicks across dialog transitions
+
+If a keyboard shortcut advances a dialog while the mouse is down, releasing
+over the new confirmation button must do nothing. [ooo_click](include/ooo_click.h)
+matches both the widget ID and the panel revision on press and release.
+
+```c
+/* Keep one click state per pointer button across events. */
+OooClick left = {0};
+OooTarget buttons[] = {{20, 20, 90, 50, 1}, {100, 20, 170, 50, 2}};
+OooPanel panel = {buttons, 2, 1};
+OooViewport view = {960, 544, 960, 544, OOO_FIT};
+ooo_click_begin(&left, panel, view, 40, 30);
+++panel.revision;  /* the selected loadout changed */
+uint32_t action = ooo_click_end(&left, panel, view, 40, 30); /* 0 */
+```
+
+Keep the revision stable across redraws. Increment it whenever the dialog
+or the item being edited changes, even if the buttons stay in place.
+On focus or capture loss, call `ooo_click_cancel` for each button.
+Pass the current viewport at each edge. Use `ooo_hit` for hover feedback.
+
+Run the [pause and two-step removal example](examples/dialogs.c) with
+the CMake target `ooo_dialogs`, or compile it directly.
+
+```sh
+cc -std=c99 -Iinclude src/ooo_input.c src/ooo_viewport.c src/ooo_click.c examples/dialogs.c -o dialogs
+./dialogs
+```
+
+The example uses synthetic input and emits action IDs. The host handles
+rendering, saving and removal.
+
 ## Companion tools
 
 The [localization tools](tools/README.md) check translated event files, break
@@ -109,6 +142,12 @@ OOO-Input 把键鼠事件整理成每个游戏逻辑帧可以读取的状态。�
 ### 鼠标坐标与界面汉化
 
 菜单点击前可调用 `ooo_pointer`，把窗口内的鼠标位置映射到界面坐标。等比显示时点击黑边会返回 0。项目还提供[译稿校验、中文断行与字形排列工具](tools/README.md)，可以独立运行。
+
+### 剧情暂停与 CAD 删除确认
+
+[弹窗示例](examples/dialogs.c)演示了两个场景。剧情中轻按 Esc 打开暂停菜单，点击继续后恢复剧情。删除自建 CAD 时，如果鼠标还没松开就用键盘切到了下一层确认框，松开鼠标不会触发删除。
+
+每个鼠标键各用一个清零的 `OooClick`。按下时调用 `ooo_click_begin`，松开时调用 `ooo_click_end`。换弹窗或切换选中的 CAD 时递增 `panel.revision`，普通重绘时保持不变。窗口失焦或丢失鼠标捕获时调用 `ooo_click_cancel`。示例只返回操作编号，不读写游戏存档。
 
 ### 四人剧情战实测回放
 
