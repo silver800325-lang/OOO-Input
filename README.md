@@ -53,6 +53,32 @@ if (ooo_pointer(view, 1280, 800, &x, &y)) {
 }
 ```
 
+## Draw and click the same buttons
+
+Define each button once in UI coordinates. Use `ooo_canvas` for the full
+canvas placement and `ooo_project_target` for the visible part of a button
+in window coordinates. Keep fractional values until drawing. A fully
+cropped target returns zero and leaves the output unchanged.
+
+```c
+#include "ooo_click.h"
+OooViewport view = {2560, 1600, 960, 544, OOO_FIT};
+OooTarget button = {420, 300, 540, 340, 1};
+OooPanel panel = {&button, 1, 1};
+OooRect rect;
+if (ooo_project_target(view, button, &rect)) {
+    /* Draw inside rect. Test the original panel with client coordinates. */
+    uint32_t id = ooo_hit(panel, view, 1280, 928); /* 1 */
+}
+```
+
+Run the [contextual command example](examples/commands.c) with the CMake
+target `ooo_commands`. It uses the active panel for both shortcuts and
+clicks. In the editor, Q makes a loadout the default and Delete requests
+a review. On the versus screen, Q opens details and Delete does nothing.
+The host decides which commands belong on each panel. Clipping only
+affects geometry, so remove unavailable commands from the active list.
+
 ## Clicks across dialog transitions
 
 If a keyboard shortcut advances a dialog while the mouse is down, releasing
@@ -142,6 +168,12 @@ OOO-Input 把键鼠事件整理成每个游戏逻辑帧可以读取的状态。�
 ### 鼠标坐标与界面汉化
 
 菜单点击前可调用 `ooo_pointer`，把窗口内的鼠标位置映射到界面坐标。等比显示时点击黑边会返回 0。项目还提供[译稿校验、中文断行与字形排列工具](tools/README.md)，可以独立运行。
+
+### 按钮绘制与快捷键
+
+按钮只需定义一次。用 `ooo_canvas` 获取画布位置，用 `ooo_project_target` 获取按钮在窗口内的可见范围。完全被裁掉时函数返回 0，输出保持原值。点击时仍把原始按钮列表和窗口坐标交给 `ooo_hit`。
+
+[场景切换示例](examples/commands.c)让鼠标和快捷键共用当前页面的按钮列表。自定义页按 Q 设为默认，按 Delete 请求删除确认。切到对战页后，Q 改为查看资料，Delete 和原删除按钮的位置都失效。裁切只改变显示范围，禁用某项操作时要从当前列表中移除它。
 
 ### 剧情暂停与 CAD 删除确认
 

@@ -12,6 +12,14 @@ typedef struct {
     OooScale scale;
 } OooViewport;
 
+typedef struct {
+    double left, top, width, height;
+} OooRect;
+
+/* Full UI canvas in client units, before clipping. FILL may produce
+ * negative offsets. Returns zero without changing out on invalid input. */
+int ooo_canvas(OooViewport view, OooRect *out);
+
 /* Use window client coordinates and dimensions in the same units.
  * Return zero for black bars, out-of-window clicks and invalid dimensions.
  * On failure, both outputs are left untouched. */

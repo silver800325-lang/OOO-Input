@@ -29,6 +29,10 @@ typedef struct {
     uint32_t revision, id;
 } OooClick;
 
+/* Visible part of a target in client units, clipped to the UI and the
+   window. A zero ID still has geometry. On failure out stays untouched. */
+int ooo_project_target(OooViewport view, OooTarget target, OooRect *out);
+
 uint32_t ooo_hit(OooPanel panel, OooViewport view, double x, double y);
 void ooo_click_begin(OooClick *click, OooPanel panel, OooViewport view,
                      double x, double y);
